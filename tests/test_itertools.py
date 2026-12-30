@@ -431,6 +431,16 @@ def test_tee(seq: Sequence[_T]) -> None:
         y = it.tee(seq, n)
         assert [list(v) for v in x] == [list(v) for v in y]
 
+    # The copies must stay independent when the source is a one-shot iterator
+    for n in range(4):
+        x = ait.tee(iter(seq), n)
+        y = it.tee(iter(seq), n)
+        assert [list(v) for v in x] == [list(v) for v in y]
+
+    a, b = ait.tee(iter(seq))
+    c, d = it.tee(iter(seq))
+    assert list(zip(a, b)) == list(zip(c, d))
+
 
 @pytest.mark.parametrize(
     "seq1, seq2",

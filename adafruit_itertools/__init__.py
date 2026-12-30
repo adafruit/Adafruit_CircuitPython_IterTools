@@ -517,7 +517,21 @@ def tee(iterable: Iterable[_T], n: int = 2) -> Sequence[Iterator[_T]]:
     :param n: the number of iterators to make (default is 2)
 
     """
-    return [iter(iterable) for _ in range(n)]
+    it = iter(iterable)
+    buffers: List[List[_T]] = [[] for _ in range(n)]
+
+    def gen(mybuf: List[_T]) -> Iterator[_T]:
+        while True:
+            if not mybuf:
+                try:
+                    value = next(it)
+                except StopIteration:
+                    return
+                for buf in buffers:
+                    buf.append(value)
+            yield mybuf.pop(0)
+
+    return [gen(buf) for buf in buffers]
 
 
 def zip_longest(*args: Iterable[Any], fillvalue: _OptionalFill = None) -> Iterator[Tuple[Any, ...]]:
